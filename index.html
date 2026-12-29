@@ -26,11 +26,9 @@
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css">
 	<link rel="stylesheet" type="text/css" href="css/fonts.css">
 	<link rel="stylesheet" type="text/css" href="css/stylesheet.css">
-	<link rel="stylesheet" type="text/css" href="css/loading.css">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet/less" href="cake.less"> 
 	<style type="text/css">
 @font-face {
   font-family: 'Happy';
@@ -483,6 +481,7 @@ html, body {
     line-height: 1.35 !important;
     margin: 6px 0 !important;
     text-shadow: 2px 2px 3px #FFF, 0 0 8px #FFF !important;
+    text-wrap: balance;
   }
   .navbar-fixed-bottom {
     padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
@@ -491,6 +490,9 @@ html, body {
     border-radius: 30px !important;
     padding: 10px 22px !important;
     font-size: clamp(13px, 3.4vw, 15px) !important;
+    max-width: 92vw !important;
+    white-space: normal !important;
+    line-height: 1.3 !important;
     box-shadow: 0 6px 20px rgba(70, 107, 175, 0.5) !important;
   }
 }
@@ -546,7 +548,6 @@ p {
 }
 
 </style>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/less.js/2.1.0/less.min.js"></script>
 </head>
 
 <body>
