@@ -368,12 +368,15 @@ html, body {
     transform-origin: center top;
   }
   .message {
-    top: 50% !important;
-    width: 90% !important;
-    max-width: 800px;
+    top: 52% !important;
+    width: min(50vw, 600px) !important;
+    max-width: 600px !important;
+    padding: 0 12px;
   }
   .message p {
-    font-size: clamp(28px, 3.5vw, 46px) !important;
+    font-size: clamp(22px, 2.3vw, 32px) !important;
+    line-height: 1.4 !important;
+    text-wrap: balance;
   }
   .profile-img {
     display: none !important;
@@ -409,12 +412,15 @@ html, body {
     transform-origin: center top;
   }
   .message {
-    top: 50% !important;
-    width: 90% !important;
-    max-width: 650px;
+    top: 52% !important;
+    width: calc(100vw - 390px) !important;
+    max-width: 560px !important;
+    padding: 0 8px;
   }
   .message p {
-    font-size: clamp(24px, 3.8vw, 36px) !important;
+    font-size: clamp(19px, 2.6vw, 28px) !important;
+    line-height: 1.35 !important;
+    text-wrap: balance;
   }
   .profile-img {
     display: none !important;
