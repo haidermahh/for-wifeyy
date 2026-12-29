@@ -452,9 +452,13 @@ html, body {
     margin: 4px auto 0 !important;
   }
   .cake {
-    top: min(44vh, 260px) !important;
-    transform: scale(0.62) !important;
-    transform-origin: center top;
+    position: fixed !important;
+    top: auto !important;
+    bottom: clamp(75px, 13vh, 145px) !important;
+    left: 50% !important;
+    margin-left: -150px !important;
+    transform: scale(0.68) !important;
+    transform-origin: center bottom !important;
     z-index: 10;
   }
   .profile-img {
@@ -471,15 +475,19 @@ html, body {
     padding-right: 2px;
   }
   .message {
-    top: 54% !important;
-    width: 95% !important;
-    max-width: 420px;
-    padding: 0 10px;
+    position: fixed !important;
+    top: clamp(415px, 50vh, 475px) !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 92% !important;
+    max-width: 400px !important;
+    padding: 0 8px;
+    z-index: 20 !important;
   }
   .message p {
-    font-size: clamp(20px, 5.2vw, 32px) !important;
+    font-size: clamp(18px, 4.6vw, 24px) !important;
     line-height: 1.35 !important;
-    margin: 6px 0 !important;
+    margin: 4px 0 !important;
     text-shadow: 2px 2px 3px #FFF, 0 0 8px #FFF !important;
     text-wrap: balance;
   }
@@ -513,18 +521,34 @@ html, body {
     max-width: 40% !important;
   }
   .cake {
-    top: 230px !important;
-    transform: scale(0.55) !important;
-    transform-origin: center top;
+    bottom: clamp(65px, 11vh, 120px) !important;
+    transform: scale(0.58) !important;
+    transform-origin: center bottom !important;
   }
   .profile-img {
     display: none !important;
   }
   .message {
-    top: 53% !important;
+    top: clamp(395px, 49vh, 455px) !important;
   }
   .message p {
     font-size: 18px !important;
+  }
+}
+
+/* Short Mobile Screens (e.g., iPhone SE 375x667) */
+@media (max-width: 767px) and (max-height: 720px) {
+  .cake {
+    bottom: 52px !important;
+    transform: scale(0.56) !important;
+    transform-origin: center bottom !important;
+  }
+  .message {
+    top: 412px !important;
+  }
+  .message p {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
   }
 }
 
