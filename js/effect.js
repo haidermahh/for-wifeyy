@@ -310,11 +310,28 @@ $('document').ready(function(){
 
 		if (voice) {
 			var currentIdx = -1;
+			var fallbackStarted = false;
+			var syncTimer = null;
+			var watchdogTimer = null;
+
+			function startFallback() {
+				if (fallbackStarted) return;
+				fallbackStarted = true;
+				if (syncTimer) clearInterval(syncTimer);
+				if (watchdogTimer) clearTimeout(watchdogTimer);
+				voice.onended = null;
+				voice.onerror = null;
+				try { voice.pause(); } catch (e) {}
+				fadeSongVolume(1.0, 400);
+				msgLoop(0);
+			}
+
 			fadeSongVolume(0.15, 600);
-			voice.currentTime = 0;
+			try { voice.currentTime = 0; } catch (e) {}
 
 			function syncLine() {
-				var t = voice.currentTime;
+				if (fallbackStarted) return;
+				var t = voice.currentTime || 0;
 				var nextIdx = 0;
 				for (var i = 0; i < Math.min(lineTimes.length, totalMessages); i++) {
 					if (t >= lineTimes[i]) nextIdx = i;
@@ -325,23 +342,41 @@ $('document').ready(function(){
 				}
 			}
 
-			var syncTimer = setInterval(syncLine, 100);
+			syncTimer = setInterval(syncLine, 100);
 			syncLine();
 
+			voice.onerror = function(){
+				console.warn('Voiceover audio error, falling back to timed text.');
+				startFallback();
+			};
+
 			voice.onended = function(){
-				clearInterval(syncTimer);
+				if (fallbackStarted) return;
+				if (syncTimer) clearInterval(syncTimer);
+				if (watchdogTimer) clearTimeout(watchdogTimer);
 				showLine(totalMessages - 1);
 				fadeSongVolume(1.0, 1200);
 			};
 
-			var voPromise = voice.play();
-			if (voPromise && typeof voPromise.catch === 'function') {
-				voPromise.catch(function(err) {
-					console.warn('Voiceover playback blocked, falling back to timed text:', err);
-					clearInterval(syncTimer);
-					fadeSongVolume(1.0, 400);
-					msgLoop(0);
-				});
+			// Watchdog: if browser neither plays nor rejects within 2s, fall back to text slideshow
+			watchdogTimer = setTimeout(function(){
+				if (voice.paused || (voice.currentTime || 0) === 0) {
+					console.warn('Voiceover did not start in time, falling back to timed text.');
+					startFallback();
+				}
+			}, 2000);
+
+			try {
+				var voPromise = voice.play();
+				if (voPromise && typeof voPromise.catch === 'function') {
+					voPromise.catch(function(err) {
+						console.warn('Voiceover playback blocked, falling back to timed text:', err);
+						startFallback();
+					});
+				}
+			} catch (err) {
+				console.warn('Voiceover play threw error, falling back to timed text:', err);
+				startFallback();
 			}
 		} else {
 			msgLoop(0);
