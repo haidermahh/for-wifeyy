@@ -259,6 +259,44 @@ $('document').ready(function(){
 
 		var $messages = $(".message p");   // only inside .message
 		var totalMessages = $messages.length;
+		var bgSong = $('.song')[0];
+		var voice = $('.voiceover')[0];
+
+		// Exact timestamps (in seconds) synced to assets/audio/voiceover.mp3
+		var lineTimes = [
+			0.0,  // Today is...
+			1.6,  // the most special day of the year
+			4.0,  // Because today...
+			6.0,  // the love of my life was born
+			8.6,  // I'm so blessed to have you as my wife
+			11.8, // Every smile of yours makes my world brighter
+			15.5, // Thank you for the love we share
+			18.3, // May your life always be filled with peace and joy
+			22.2, // May all your dreams come true
+			25.0, // Remember, no matter what happens...
+			27.8, // I'm always by your side, holding your hand
+			31.0, // Enjoy every single moment of today
+			33.7, // Fill it with your most beautiful smile
+			36.7, // Lastly...
+			38.8, // I love you more than words can ever say
+			42.2  // A very Happy Birthday, Jaanu
+		];
+
+		function fadeSongVolume(targetVol, durationMs) {
+			if (!bgSong) return;
+			var startVol = bgSong.volume;
+			var startTime = Date.now();
+			var timer = setInterval(function(){
+				var progress = Math.min(1, (Date.now() - startTime) / durationMs);
+				bgSong.volume = startVol + (targetVol - startVol) * progress;
+				if (progress >= 1) clearInterval(timer);
+			}, 40);
+		}
+
+		function showLine(idx) {
+			$messages.stop(true, true).hide();
+			$messages.eq(idx).fadeIn(260);
+		}
 
 		function msgLoop(i) {
 			if (i < totalMessages - 1) {
@@ -266,12 +304,48 @@ $('document').ready(function(){
 					msgLoop(i + 1);
 				});
 			} else {
-				// Last message stays crowned above the cake
 				$messages.eq(i).fadeIn('slow');
 			}
 		}
 
-		msgLoop(0);
+		if (voice) {
+			var currentIdx = -1;
+			fadeSongVolume(0.15, 600);
+			voice.currentTime = 0;
+
+			function syncLine() {
+				var t = voice.currentTime;
+				var nextIdx = 0;
+				for (var i = 0; i < Math.min(lineTimes.length, totalMessages); i++) {
+					if (t >= lineTimes[i]) nextIdx = i;
+				}
+				if (nextIdx !== currentIdx) {
+					currentIdx = nextIdx;
+					showLine(currentIdx);
+				}
+			}
+
+			var syncTimer = setInterval(syncLine, 100);
+			syncLine();
+
+			voice.onended = function(){
+				clearInterval(syncTimer);
+				showLine(totalMessages - 1);
+				fadeSongVolume(1.0, 1200);
+			};
+
+			var voPromise = voice.play();
+			if (voPromise && typeof voPromise.catch === 'function') {
+				voPromise.catch(function(err) {
+					console.warn('Voiceover playback blocked, falling back to timed text:', err);
+					clearInterval(syncTimer);
+					fadeSongVolume(1.0, 400);
+					msgLoop(0);
+				});
+			}
+		} else {
+			msgLoop(0);
+		}
 	});
 
 });
